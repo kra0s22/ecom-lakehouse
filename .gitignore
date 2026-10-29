@@ -1,0 +1,36 @@
+# Entorno y secretos
+.env
+infra/.env
+
+# Datos locales / scratch
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# dbt
+dbt/target/
+dbt/logs/
+.dbt/
+
+# DuckDB
+*.duckdb
+*.duckdb.wal
+
+# Airflow
+airflow/logs/
+
+# Logs y checkpoints
+logs/
+checkpoints/
+
+# IDE / SO
+.vscode/
+.idea/
+Thumbs.db
+
