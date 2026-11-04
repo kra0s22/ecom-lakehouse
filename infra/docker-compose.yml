@@ -1,0 +1,91 @@
+# infra/docker-compose.yml
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - vol_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - lakehouse-net
+
+  s3:
+    image: versity/versitygw:latest
+    container_name: s3
+    ports:
+      - "127.0.0.1:${S3_API_PORT}:7070"
+    environment:
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+      VGW_IAM_DIR: /iam
+      ROOT_ACCESS_KEY: ${S3_ACCESS_KEY}
+      ROOT_SECRET_KEY: ${S3_SECRET_KEY}
+      VGW_REGION: us-east-1
+    volumes:
+      - vol_s3:/data
+      - vol_s3_iam:/iam
+    # Liveness: answers ANY HTTP (e.g. a 403 without auth) = server alive.
+    # Uses BusyBox wget/grep, present in the versitygw alpine image.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:7070/ 2>&1 | grep -q 'HTTP/'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - lakehouse-net
+
+  s3-init:
+    image: amazon/aws-cli:latest
+    container_name: s3-init
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+    # S3 client = aws-cli. Idempotent: it only creates what is missing (head-bucket) and exits.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        until aws --endpoint-url http://s3:7070 s3 ls >/dev/null 2>&1; do
+          echo "waiting for s3..."
+          sleep 2
+        done
+        for b in raw bronze silver gold; do
+          if aws --endpoint-url http://s3:7070 s3api head-bucket --bucket "$$b" 2>/dev/null; then
+            echo "bucket $$b already exists"
+          else
+            aws --endpoint-url http://s3:7070 s3 mb "s3://$$b"
+            echo "bucket $$b created"
+          fi
+        done
+        echo "s3 init done"
+    networks:
+      - lakehouse-net
+
+networks:
+  lakehouse-net:
+    driver: bridge
+
+volumes:
+  vol_pg:
+    driver: local
+  vol_s3:
+    driver: local
+  vol_s3_iam:
+    driver: local
+ 
