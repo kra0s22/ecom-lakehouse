@@ -1,6 +1,10 @@
 # Entorno y secretos
 .env
 infra/.env
+ingestion/.env
+
+# Notas personales (no se commitean)
+NOTAS.md
 
 # Datos locales / scratch
 data/
