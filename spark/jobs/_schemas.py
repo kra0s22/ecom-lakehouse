@@ -21,3 +21,12 @@ PRODUCTS_SCHEMA = T.StructType([
     T.StructField("creationAt", T.StringType(), True),
     T.StructField("updatedAt", T.StringType(), True),
 ])
+
+CATEGORIES_SCHEMA = T.StructType([
+    T.StructField("id", T.IntegerType(), True),
+    T.StructField("name", T.StringType(), True),
+    T.StructField("slug", T.StringType(), True),
+    T.StructField("image", T.StringType(), True),
+    T.StructField("creationAt", T.StringType(), True),
+    T.StructField("updatedAt", T.StringType(), True),
+])
