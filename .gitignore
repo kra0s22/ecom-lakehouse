@@ -29,6 +29,9 @@ dbt/logs/
 # Airflow
 airflow/logs/
 
+# Spark: binarios winutils (Windows) y scratch
+spark/hadoop/
+
 # Logs y checkpoints
 logs/
 checkpoints/
