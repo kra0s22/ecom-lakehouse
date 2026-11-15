@@ -9,35 +9,10 @@ Note: the 1st run downloads the S3A JARs from Maven (~1-2 min).
 """
 from __future__ import annotations
 
-from pyspark.sql import types as T
-
 from _spark import build_spark
+from _schemas import PRODUCTS_SCHEMA
 
 RAW_PRODUCTS = "s3a://raw/source=escuelajs/entity=products/ingest_date=*/part-*.ndjson"
-
-
-# 1: define PRODUCTS_SCHEMA (a StructType) with the fields:
-#   id (int), title (str), slug (str), price (double), description (str),
-#   category (STRUCT anidado: id int, name str, slug str, image str, creationAt str, updatedAt str),
-#   images (ARRAY<str>), creationAt (str), updatedAt (str)
-PRODUCTS_SCHEMA = T.StructType([
-    T.StructField("id", T.IntegerType(), True),
-    T.StructField("title", T.StringType(), True),
-    T.StructField("slug", T.StringType(), True),
-    T.StructField("price", T.DoubleType(), True),
-    T.StructField("description", T.StringType(), True),
-    T.StructField("category", T.StructType([
-        T.StructField("id", T.IntegerType(), True),
-        T.StructField("name", T.StringType(), True),
-        T.StructField("slug", T.StringType(), True),
-        T.StructField("image", T.StringType(), True),
-        T.StructField("creationAt", T.StringType(), True),
-        T.StructField("updatedAt", T.StringType(), True)
-    ]), True),
-    T.StructField("images", T.ArrayType(T.StringType()), True),
-    T.StructField("creationAt", T.StringType(), True),
-    T.StructField("updatedAt", T.StringType(), True)
-])
 
 
 def main() -> None:
