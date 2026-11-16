@@ -21,12 +21,7 @@ RAW_PRODUCTS = "s3a://raw/source=escuelajs/entity=products/ingest_date=*/part-*.
 def price_band(price: float) -> str:
     """Plain Python function (row by row)."""
     # 1: "cheap" if price < 50, "mid" if < 100, "expensive" otherwise
-    if price < 50:
-        return "cheap"
-    elif price < 100:
-        return "mid"
-    else:
-        return "expensive"
+    return pd.cut(price, bins=[0, 50, 100, float("inf")], labels=["cheap","mid","expensive"])
 
 
 def main() -> None:

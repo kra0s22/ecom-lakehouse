@@ -17,6 +17,8 @@ from pyspark.sql import SparkSession
 
 _HADOOP_DIR = Path(__file__).resolve().parents[1] / "hadoop"  # spark/hadoop
 _S3A_PACKAGES = "org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262"
+_DELTA_PACKAGE = "io.delta:delta-spark_2.12:3.2.0"
+_PACKAGES = f"{_S3A_PACKAGES},{_DELTA_PACKAGE}"
 
 S3_ENDPOINT = os.environ.get("S3_ENDPOINT", "http://localhost:7070")
 S3_ACCESS_KEY = os.environ.get("S3_ACCESS_KEY", "ecom")
@@ -26,14 +28,27 @@ RAW_BUCKET = "raw"
 
 
 def build_spark(app_name: str = "ecom-lakehouse") -> SparkSession:
-    # Windows: Hadoop necesita winutils + HADOOP_HOME. En Linux/CI no hace falta.
+    # Windows: Hadoop needs winutils.exe + hadoop.dll (native). Not needed on Linux/CI.
+    java_opts = ""
     if _HADOOP_DIR.exists():
+        _bin = str(_HADOOP_DIR / "bin")
         os.environ.setdefault("HADOOP_HOME", str(_HADOOP_DIR))
+        # hadoop.dll must be on the PATH / java.library.path of the JVM (NativeIO.Windows.access0)
+        os.environ["PATH"] = _bin + os.pathsep + os.environ.get("PATH", "")
+        # JAVA_TOOL_OPTIONS is read by EVERY JVM -> guarantees java.library.path (hadoop.dll)
+        os.environ["JAVA_TOOL_OPTIONS"] = (
+            os.environ.get("JAVA_TOOL_OPTIONS", "") + f" -Djava.library.path={_bin}"
+        ).strip()
+        java_opts = f"-Djava.library.path={_bin}"
 
     return (
         SparkSession.builder
         .appName(app_name)
-        .config("spark.jars.packages", _S3A_PACKAGES)
+        .config("spark.jars.packages", _PACKAGES)
+        .config("spark.driver.extraJavaOptions", java_opts)
+        .config("spark.executor.extraJavaOptions", java_opts)
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.hadoop.fs.s3a.endpoint", S3_ENDPOINT)
         .config("spark.hadoop.fs.s3a.access.key", S3_ACCESS_KEY)
         .config("spark.hadoop.fs.s3a.secret.key", S3_SECRET_KEY)
