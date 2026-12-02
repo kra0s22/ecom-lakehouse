@@ -77,6 +77,25 @@ services:
     networks:
       - lakehouse-net
 
+  spark:
+    build:
+      context: ../spark
+    container_name: spark
+    environment:
+      S3_ENDPOINT: http://s3:7070
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      PYSPARK_PYTHON: python3
+      PYSPARK_DRIVER_PYTHON: python3
+    volumes:
+      - ../spark/jobs:/opt/jobs
+    networks:
+      - lakehouse-net
+    depends_on:
+      s3:
+        condition: service_healthy
+    command: ["/bin/bash", "-c", "sleep infinity"]
+
 networks:
   lakehouse-net:
     driver: bridge
