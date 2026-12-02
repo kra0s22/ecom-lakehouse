@@ -55,5 +55,7 @@ def build_spark(app_name: str = "ecom-lakehouse") -> SparkSession:
         .config("spark.hadoop.fs.s3a.path.style.access", "true")
         .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
+        # versitygw (POSIX) does not bulk-delete "directory objects" -> use individual deletes
+        .config("spark.hadoop.fs.s3a.multiobjectdelete.enable", "false")
         .getOrCreate()
     )
