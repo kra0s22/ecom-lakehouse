@@ -8,3 +8,11 @@ sources:
         description: "Products (Delta table in bronze)."
         meta:
           external_location: "delta_scan('s3://bronze/escuelajs/products')"
+      - name: categories
+        description: "Categories (Delta table in bronze)."
+        meta:
+          external_location: "delta_scan('s3://bronze/escuelajs/categories')"
+      - name: users
+        description: "Users/customers (Delta table in bronze; no password)."
+        meta:
+          external_location: "delta_scan('s3://bronze/escuelajs/users')"
