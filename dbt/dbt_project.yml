@@ -1,0 +1,22 @@
+name: 'ecom_lakehouse'
+version: '1.0.0'
+config-version: 2
+
+profile: 'ecom_lakehouse'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+models:
+  ecom_lakehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+on-run-start:
+  - "INSTALL delta; LOAD delta; INSTALL httpfs; LOAD httpfs;"
+  - "CREATE OR REPLACE SECRET s3_bronze (TYPE S3, KEY_ID 'ecom', SECRET 'change_me_s3', ENDPOINT 'localhost:7070', USE_SSL false, URL_STYLE 'path', REGION 'us-east-1');"
+

@@ -1,0 +1,15 @@
+ecom_lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '../data/warehouse.duckdb'
+      extensions:
+        - httpfs
+        - delta
+      settings:
+        s3_endpoint: 'localhost:7070'
+        s3_use_ssl: false
+        s3_url_style: path
+        s3_access_key_id: 'ecom'
+        s3_secret_access_key: 'change_me_s3'

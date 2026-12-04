@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Bronze layer (Delta) written by Spark."
+    tables:
+      - name: products
+        description: "Products (Delta table in bronze)."
+        meta:
+          external_location: "delta_scan('s3://bronze/escuelajs/products')"
