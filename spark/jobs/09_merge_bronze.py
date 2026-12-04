@@ -45,15 +45,9 @@ def main() -> None:
     (
         target.alias("t")
         .merge(source.alias("s"), "t.id = s.id")
-        .whenMatchedUpdateAll(condition="s.updatedAt >= t.updatedAt")
+        .whenMatchedUpdateAll(condition="s.updatedAt > t.updatedAt")
         .whenNotMatchedInsertAll()
         .execute())
-    (
-            target.alias("t")
-            .merge(source.alias("s"), "t.id = s.id")
-            .whenMatchedUpdateAll(condition="s.updatedAt >= t.updatedAt")
-            .whenNotMatchedInsertAll()
-            .execute())
     
 
     spark.stop()

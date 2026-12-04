@@ -30,3 +30,13 @@ CATEGORIES_SCHEMA = T.StructType([
     T.StructField("creationAt", T.StringType(), True),
     T.StructField("updatedAt", T.StringType(), True),
 ])
+
+USERS_SCHEMA = T.StructType([
+    T.StructField("id", T.IntegerType(), True),
+    T.StructField("email", T.StringType(), True),
+    T.StructField("name", T.StringType(), True),
+    T.StructField("role", T.StringType(), True),
+    T.StructField("avatar", T.StringType(), True),
+    T.StructField("creationAt", T.StringType(), True),
+    T.StructField("updatedAt", T.StringType(), True),
+])
