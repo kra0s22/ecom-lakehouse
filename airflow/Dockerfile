@@ -19,4 +19,5 @@ RUN pip install --no-cache-dir \
     requests \
     python-dotenv \
     tenacity \
-    dbt-duckdb
+    dbt-duckdb \
+    streamlit

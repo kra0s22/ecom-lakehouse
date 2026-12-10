@@ -138,6 +138,27 @@ services:
     networks:
       - lakehouse-net
 
+  dashboard:
+    image: infra-airflow
+    container_name: dashboard
+    # NOTE: the Airflow image has an ENTRYPOINT that prepends `airflow ...`;
+    # that is why the entrypoint is OVERRIDDEN here to launch streamlit.
+    entrypoint: ["/bin/bash", "-lc",
+                 "streamlit run /opt/observability/dashboard.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true"]
+    environment:
+      DBT_DUCKDB_PATH: /opt/dbt/target/warehouse.duckdb
+      MAX_FRESHNESS_MINUTES: "60000"
+    volumes:
+      - ../observability:/opt/observability
+      - ../dbt:/opt/dbt
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      airflow:
+        condition: service_started
+    networks:
+      - lakehouse-net
+
 networks:
   lakehouse-net:
     driver: bridge
