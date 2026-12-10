@@ -11,9 +11,27 @@ import pendulum
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 
+
+def alert_on_failure(context) -> None:
+    """on_failure_callback: records the alert when a task fails.
+
+    In a real system this would be a webhook (Slack/Teams), an email or a row
+    in an `alerts` table. For now: log + a file in Airflow's logs.
+    """
+    ti = context["task_instance"]
+    message = f"[ALERT] {ti.dag_id}.{ti.task_id} FAILED (run={ti.run_id})"
+    print(message)
+    try:
+        with open("/opt/airflow/logs/alerts.log", "a", encoding="utf-8") as fh:
+            fh.write(message + "\n")
+    except OSError:
+        pass
+
+
 default_args = {
     "retries": 3,
     "retry_delay": timedelta(minutes=1),
+    "on_failure_callback": alert_on_failure,
 }
 
 with DAG(
@@ -56,4 +74,9 @@ with DAG(
         bash_command="cd /opt/observability && python -m publish_metrics --run-id {{ run_id }}",
     )
 
-    ingest >> bronze >> dbt_seed >> dbt_run >> dbt_test >> publish_metrics
+    check_quality = BashOperator(
+        task_id="check_quality",
+        bash_command="cd /opt/observability && python -m check_quality",
+    )
+
+    ingest >> bronze >> dbt_seed >> dbt_run >> dbt_test >> publish_metrics >> check_quality

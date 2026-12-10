@@ -116,6 +116,9 @@ services:
       # NOTE: we do NOT mount ../data (a bind-mount to that folder hangs Docker Desktop
       # when warehouse.duckdb is locked). The warehouse lives inside /opt/dbt.
       DBT_DUCKDB_PATH: /opt/dbt/target/warehouse.duckdb
+      # Quality gate (F6): source freshness threshold, in minutes.
+      # NOTE: in this demo the source is the static fixture (~26 days); in prod it would be 1440 (1 day).
+      MAX_FRESHNESS_MINUTES: "60000"
       _AIRFLOW_WWW_USER_USERNAME: admin
       _AIRFLOW_WWW_USER_PASSWORD: admin
     volumes:
