@@ -27,12 +27,13 @@ try {
         Write-Host "[up] Created metadata database 'airflow'." -ForegroundColor Yellow
     }
 
-    Write-Host "[up] Build + arranque de Airflow (tarda la 1a vez)..." -ForegroundColor Cyan
+    Write-Host "[up] Build + start Airflow and the dashboard (slow the 1st time)..." -ForegroundColor Cyan
     docker compose up -d --build airflow
+    docker compose up -d dashboard
 
     Write-Host "[up] Status:" -ForegroundColor Cyan
     docker compose ps
-    Write-Host "[up] Endpoints -> S3: http://localhost:7070   Postgres: 127.0.0.1:5432   Airflow: http://localhost:8080 (admin/admin)" -ForegroundColor Green
+    Write-Host "[up] Endpoints -> S3: http://localhost:7070   Postgres: 127.0.0.1:5432   Airflow: http://localhost:8080 (admin/admin)   Dashboard: http://localhost:8501" -ForegroundColor Green
 }
 finally {
     Pop-Location
