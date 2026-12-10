@@ -123,6 +123,7 @@ services:
       - ../airflow/logs:/opt/airflow/logs
       - ../spark/jobs:/opt/jobs
       - ../dbt:/opt/dbt
+      - ../observability:/opt/observability
       - ../ingestion:/opt/repo/ingestion
       - /var/run/docker.sock:/var/run/docker.sock
     ports:

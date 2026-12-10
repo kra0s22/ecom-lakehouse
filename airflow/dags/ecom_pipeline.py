@@ -51,4 +51,9 @@ with DAG(
         bash_command="cd /opt/dbt && dbt test --profiles-dir .",
     )
 
-    ingest >> bronze >> dbt_seed >> dbt_run >> dbt_test
+    publish_metrics = BashOperator(
+        task_id="publish_metrics",
+        bash_command="cd /opt/observability && python -m publish_metrics --run-id {{ run_id }}",
+    )
+
+    ingest >> bronze >> dbt_seed >> dbt_run >> dbt_test >> publish_metrics
