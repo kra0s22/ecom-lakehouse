@@ -3,10 +3,14 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Offline snapshot of the API (fallback when the source is unreachable over the network).
+_DEFAULT_FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "escuelajs.json"
 
 
 @dataclass(frozen=True)
@@ -18,6 +22,8 @@ class Settings:
     s3_secret_key: str
     s3_bucket: str
     s3_region: str
+    fallback_enabled: bool
+    fixture_path: str
 
 
 def load_settings() -> Settings:
@@ -41,6 +47,10 @@ def load_settings() -> Settings:
     s3_bucket = os.environ.get("S3_BUCKET", "raw")
     s3_region = os.environ.get("S3_REGION", "us-east-1")
 
+    # Offline fallback: if the API is unreachable (DNS/network/5xx), use the local snapshot.
+    fallback_enabled = os.environ.get("EXTRACTOR_FALLBACK_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
+    fixture_path = os.environ.get("EXTRACTOR_FIXTURE", str(_DEFAULT_FIXTURE))
+
     if s3_access_key is None or s3_secret_key is None:
         raise ValueError("S3_ACCESS_KEY and S3_SECRET_KEY must be set in the environment.")
     
@@ -51,5 +61,7 @@ def load_settings() -> Settings:
         s3_access_key=s3_access_key,
         s3_secret_key=s3_secret_key,
         s3_bucket=s3_bucket,
-        s3_region=s3_region
+        s3_region=s3_region,
+        fallback_enabled=fallback_enabled,
+        fixture_path=fixture_path,
     )
