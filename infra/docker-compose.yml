@@ -11,6 +11,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - vol_pg:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -95,6 +96,43 @@ services:
       s3:
         condition: service_healthy
     command: ["/bin/bash", "-c", "sleep infinity"]
+
+  airflow:
+    build:
+      context: ../airflow
+    container_name: airflow
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      S3_ENDPOINT: http://s3:7070
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      # dbt inside the container: S3 endpoint by service name
+      DBT_S3_ENDPOINT: s3:7070
+      DBT_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      DBT_S3_SECRET_KEY: ${S3_SECRET_KEY}
+      # NOTE: we do NOT mount ../data (a bind-mount to that folder hangs Docker Desktop
+      # when warehouse.duckdb is locked). The warehouse lives inside /opt/dbt.
+      DBT_DUCKDB_PATH: /opt/dbt/target/warehouse.duckdb
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    volumes:
+      - ../airflow/dags:/opt/airflow/dags
+      - ../airflow/logs:/opt/airflow/logs
+      - ../spark/jobs:/opt/jobs
+      - ../dbt:/opt/dbt
+      - ../ingestion:/opt/repo/ingestion
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: standalone
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - lakehouse-net
 
 networks:
   lakehouse-net:

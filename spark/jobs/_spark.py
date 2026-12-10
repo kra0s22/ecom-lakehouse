@@ -24,6 +24,11 @@ S3_ENDPOINT = os.environ.get("S3_ENDPOINT", "http://localhost:7070")
 S3_ACCESS_KEY = os.environ.get("S3_ACCESS_KEY", "ecom")
 S3_SECRET_KEY = os.environ.get("S3_SECRET_KEY", "change_me_s3")
 
+# Locally (e.g. Docker Desktop with a VM capped at ~2 GB) Spark asks for more
+# than there is and the JVM dies with OOM. We cap it so it fits.
+SPARK_DRIVER_MEMORY = os.environ.get("SPARK_DRIVER_MEMORY", "1g")
+SPARK_SHUFFLE_PARTITIONS = os.environ.get("SPARK_SHUFFLE_PARTITIONS", "8")
+
 RAW_BUCKET = "raw"
 
 
@@ -49,6 +54,9 @@ def build_spark(app_name: str = "ecom-lakehouse") -> SparkSession:
         .config("spark.executor.extraJavaOptions", java_opts)
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+        .config("spark.driver.memory", SPARK_DRIVER_MEMORY)
+        .config("spark.sql.shuffle.partitions", SPARK_SHUFFLE_PARTITIONS)
+        .config("spark.memory.fraction", "0.6")
         .config("spark.hadoop.fs.s3a.endpoint", S3_ENDPOINT)
         .config("spark.hadoop.fs.s3a.access.key", S3_ACCESS_KEY)
         .config("spark.hadoop.fs.s3a.secret.key", S3_SECRET_KEY)

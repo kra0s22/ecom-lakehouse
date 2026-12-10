@@ -1,6 +1,7 @@
 """HTTP client: pagination (offset/limit) + retries with backoff."""
 from __future__ import annotations
 import requests
+from requests.exceptions import ConnectionError, Timeout
 from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception_type
 from .config import Settings
 
@@ -10,7 +11,7 @@ class TransientError(Exception):
 @retry(
         wait=wait_exponential(multiplier=1, min=1, max=10),
         stop=stop_after_attempt(5),
-        retry=(retry_if_exception_type(TransientError)),
+        retry=(retry_if_exception_type((TransientError, ConnectionError, Timeout))),
         reraise=True
     )
 def fetch_page(settings: Settings, entity: str, offset: int, limit: int) -> list[dict]:

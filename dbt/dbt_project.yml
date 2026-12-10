@@ -18,5 +18,6 @@ models:
 
 on-run-start:
   - "INSTALL delta; LOAD delta; INSTALL httpfs; LOAD httpfs;"
-  - "CREATE OR REPLACE SECRET s3_bronze (TYPE S3, KEY_ID 'ecom', SECRET 'change_me_s3', ENDPOINT 'localhost:7070', USE_SSL false, URL_STYLE 'path', REGION 'us-east-1');"
+  # the SECRET must point at the right endpoint depending on who runs it (host vs container)
+  - "CREATE OR REPLACE SECRET s3_bronze (TYPE S3, KEY_ID '{{ env_var('DBT_S3_ACCESS_KEY', 'ecom') }}', SECRET '{{ env_var('DBT_S3_SECRET_KEY', 'change_me_s3') }}', ENDPOINT '{{ env_var('DBT_S3_ENDPOINT', 'localhost:7070') }}', USE_SSL false, URL_STYLE 'path', REGION 'us-east-1');"
 
