@@ -59,10 +59,8 @@ def main() -> None:
 
     base = datetime.now(timezone.utc)
     for seq in range(args.count):
-        # 1 de cada 5 eventos llega "tarde": su event_time es unos minutos
+        # 1 out of every 5 events arrives "late": its event_time is a few minutes
         #       EARLIER than the others (real out-of-order). The rest are on time.
-        #       hint: event_time = base + timedelta(seconds=seq)  and for the
-        #       tardios resta unos minutos.
         if seq % 5 == 0:
             event_time = base + timedelta(seconds=seq) - timedelta(minutes=random.randint(1, 5))
         else:

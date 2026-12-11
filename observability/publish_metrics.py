@@ -46,10 +46,7 @@ CREATE TABLE IF NOT EXISTS metrics (
 
 
 def connect() -> duckdb.DuckDBPyConnection:
-    """Open (or create) the warehouse and make sure the `metrics` table exists.
-
-    con = duckdb.connect(WAREHOUSE); con.execute(METRICS_DDL); return con
-    """
+    """Open (or create) the warehouse and make sure the `metrics` table exists."""
     con = duckdb.connect(WAREHOUSE)
     con.execute(METRICS_DDL)
     return con
