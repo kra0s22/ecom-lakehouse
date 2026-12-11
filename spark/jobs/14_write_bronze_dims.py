@@ -5,8 +5,6 @@ Run (inside the container):
 """
 from __future__ import annotations
 
-from delta.tables import DeltaTable
-
 from _schemas import CATEGORIES_SCHEMA, USERS_SCHEMA
 from _spark import build_spark
 

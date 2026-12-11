@@ -1,0 +1,7 @@
+# Development / CI dependencies (F8).
+-r ingestion/requirements.txt
+
+pytest>=8
+ruff>=0.6
+duckdb>=1.1
+kafka-python>=2.0

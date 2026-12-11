@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # 1) Lint (fast) -> feedback in seconds.
+  lint:
+    name: lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - run: ruff check .
+
+  # 2) Unit tests of the pure logic (no network/S3/Kafka).
+  tests:
+    name: tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  # 3) dbt: validate the project (parse) without needing the lakehouse.
+  dbt:
+    name: dbt (parse)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install dbt-duckdb
+      - name: dbt parse
+        working-directory: dbt
+        env:
+          DBT_DUCKDB_PATH: ${{ runner.temp }}/warehouse.duckdb
+        run: dbt parse --profiles-dir .
+
+  # 4) Infra: validate that the docker-compose is coherent.
+  compose:
+    name: compose (config)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp infra/.env.example infra/.env
+      - name: docker compose config
+        working-directory: infra
+        run: docker compose config -q

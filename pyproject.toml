@@ -1,0 +1,8 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+exclude = [".venv", "data", "dbt/target", "dbt/dbt_packages", "airflow/logs"]
+
+[tool.ruff.lint]
+# E = pycodestyle errors ; F = pyflakes (unused imports/vars). Enough for CI.
+select = ["E", "F"]

@@ -48,7 +48,9 @@ def load_settings() -> Settings:
     s3_region = os.environ.get("S3_REGION", "us-east-1")
 
     # Offline fallback: if the API is unreachable (DNS/network/5xx), use the local snapshot.
-    fallback_enabled = os.environ.get("EXTRACTOR_FALLBACK_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
+    fallback_enabled = os.environ.get("EXTRACTOR_FALLBACK_ENABLED", "true").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
     fixture_path = os.environ.get("EXTRACTOR_FIXTURE", str(_DEFAULT_FIXTURE))
 
     if s3_access_key is None or s3_secret_key is None:

@@ -30,7 +30,12 @@ def main() -> None:
     price_of(spark, 0)
     price_of(spark, 1)
     # 2: print the history (DeltaTable.forPath(...).history().show(truncate=False))
-    DeltaTable.forPath(spark, BRONZE_PRODUCTS).history().select("version","timestamp","operation","operationMetrics").show(truncate=False)
+    (
+        DeltaTable.forPath(spark, BRONZE_PRODUCTS)
+        .history()
+        .select("version", "timestamp", "operation", "operationMetrics")
+        .show(truncate=False)
+    )
     # 3 (optional): RESTORE to version 0 with SQL:
     #         spark.sql(f"RESTORE TABLE delta.`{BRONZE_PRODUCTS}` TO VERSION AS OF 0")
     spark.sql(f"RESTORE TABLE delta.`{BRONZE_PRODUCTS}` TO VERSION AS OF 0")    
