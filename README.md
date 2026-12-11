@@ -33,6 +33,8 @@ cd ecom-lakehouse
 ```
 - **Airflow** → http://localhost:8080 (`admin` / `admin`)
 - **Dashboard** → http://localhost:8501
+  - **Observability**: freshness, volume, duration, tests, lineage (`metrics` table)
+  - **Business**: orders, units, revenue by category/month, top products & customers (dbt marts)
 - **S3 (versitygw)** → http://localhost:7070
 
 ### Pipelines
@@ -47,7 +49,7 @@ ingestion/       extractor (API -> raw NDJSON) + Kafka producer + fixtures (fall
 spark/           Dockerfile + jobs/ (batch F2/F3 + streaming 15_*)
 dbt/             staging (views) + marts (star schema) + tests + seeds
 airflow/         Dockerfile + dags/ (ecom_pipeline, stream_orders)
-observability/   publish_metrics.py · check_quality.py · dashboard.py
+observability/   publish_metrics.py · check_quality.py · dashboard.py (+ pages/Business)
 infra/           docker-compose.yml (postgres, s3, spark, airflow, dashboard, redpanda)
 tests/           pytest (pure logic: extractor, quality gate)
 scripts/         up.ps1 / down.ps1
