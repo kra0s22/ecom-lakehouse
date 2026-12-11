@@ -1,5 +1,7 @@
 # 🛒 ecom-lakehouse
 
+[![ci](https://github.com/kra0s22/ecom-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/kra0s22/ecom-lakehouse/actions/workflows/ci.yml)
+
 **Local-first (0€)** e-commerce lakehouse: from an API to a queryable **star schema**,
 with orchestration, streaming and observability — all reproducible on a laptop.
 
@@ -75,4 +77,7 @@ docker compose config -q    # validate the infra
 
 ## 📚 Living documentation
 `NOTAS.md` — learning notes (gitignored). Each phase (F1…F8) is one commit.
+
+## 📄 License
+MIT — see [LICENSE](LICENSE).
 
