@@ -20,6 +20,9 @@ _S3A_PACKAGES = "org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-b
 _DELTA_PACKAGE = "io.delta:delta-spark_2.12:3.2.0"
 _PACKAGES = f"{_S3A_PACKAGES},{_DELTA_PACKAGE}"
 
+# Kafka connector for Structured Streaming (F7). Added via extra_packages.
+KAFKA_PACKAGE = "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3"
+
 S3_ENDPOINT = os.environ.get("S3_ENDPOINT", "http://localhost:7070")
 S3_ACCESS_KEY = os.environ.get("S3_ACCESS_KEY", "ecom")
 S3_SECRET_KEY = os.environ.get("S3_SECRET_KEY", "change_me_s3")
@@ -32,7 +35,7 @@ SPARK_SHUFFLE_PARTITIONS = os.environ.get("SPARK_SHUFFLE_PARTITIONS", "8")
 RAW_BUCKET = "raw"
 
 
-def build_spark(app_name: str = "ecom-lakehouse") -> SparkSession:
+def build_spark(app_name: str = "ecom-lakehouse", extra_packages: str = "") -> SparkSession:
     # Windows: Hadoop needs winutils.exe + hadoop.dll (native). Not needed on Linux/CI.
     java_opts = ""
     if _HADOOP_DIR.exists():
@@ -49,7 +52,7 @@ def build_spark(app_name: str = "ecom-lakehouse") -> SparkSession:
     return (
         SparkSession.builder
         .appName(app_name)
-        .config("spark.jars.packages", _PACKAGES)
+        .config("spark.jars.packages", f"{_PACKAGES},{extra_packages}" if extra_packages else _PACKAGES)
         .config("spark.driver.extraJavaOptions", java_opts)
         .config("spark.executor.extraJavaOptions", java_opts)
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")

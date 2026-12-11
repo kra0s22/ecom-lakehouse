@@ -20,4 +20,5 @@ RUN pip install --no-cache-dir \
     python-dotenv \
     tenacity \
     dbt-duckdb \
-    streamlit
+    streamlit \
+    kafka-python

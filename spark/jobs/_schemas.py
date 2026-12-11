@@ -40,3 +40,14 @@ USERS_SCHEMA = T.StructType([
     T.StructField("creationAt", T.StringType(), True),
     T.StructField("updatedAt", T.StringType(), True),
 ])
+
+# F7: order event that travels through Kafka (topic `orders`).
+ORDER_EVENT_SCHEMA = T.StructType([
+    T.StructField("event_id", T.StringType(), True),
+    T.StructField("event_time", T.StringType(), True),
+    T.StructField("order_id", T.IntegerType(), True),
+    T.StructField("customer_id", T.IntegerType(), True),
+    T.StructField("product_id", T.IntegerType(), True),
+    T.StructField("quantity", T.IntegerType(), True),
+    T.StructField("unit_price", T.DoubleType(), True),
+])
